@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- フィクスチャ: BldA（建築物・面、中庭の穴つき）。実データではない。 -->
+<Dataset xmlns:gml="http://www.opengis.net/gml/3.2" xmlns="http://fgd.gsi.go.jp/spec/2008/FGD_GMLSchema">
+  <BldA gml:id="BldA-1">
+    <fid>544000-BldA-1</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>普通建物</type>
+    <loc>
+      <gml:Surface gml:id="BldA-1-s">
+        <gml:patches>
+          <gml:PolygonPatch>
+            <gml:exterior>
+              <gml:Ring>
+                <gml:curveMember>
+                  <gml:Curve gml:id="BldA-1-e1">
+                    <gml:segments>
+                      <gml:LineStringSegment>
+                        <gml:posList>36.1130 140.0750 36.1130 140.0760 36.1140 140.0760 36.1140 140.0750 36.1130 140.0750</gml:posList>
+                      </gml:LineStringSegment>
+                    </gml:segments>
+                  </gml:Curve>
+                </gml:curveMember>
+              </gml:Ring>
+            </gml:exterior>
+            <gml:interior>
+              <gml:Ring>
+                <gml:curveMember>
+                  <gml:Curve gml:id="BldA-1-i1">
+                    <gml:segments>
+                      <gml:LineStringSegment>
+                        <gml:posList>36.1134 140.0754 36.1134 140.0756 36.1136 140.0756 36.1136 140.0754 36.1134 140.0754</gml:posList>
+                      </gml:LineStringSegment>
+                    </gml:segments>
+                  </gml:Curve>
+                </gml:curveMember>
+              </gml:Ring>
+            </gml:interior>
+          </gml:PolygonPatch>
+        </gml:patches>
+      </gml:Surface>
+    </loc>
+  </BldA>
+</Dataset>

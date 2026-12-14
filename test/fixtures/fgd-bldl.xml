@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- フィクスチャ: 基盤地図情報 基本項目 BldL（建物外周線）の構造を JPGIS2014(GML) 形式に沿って再現したもの。実データではない。 -->
+<Dataset xmlns:gml="http://www.opengis.net/gml/3.2" xmlns="http://fgd.gsi.go.jp/spec/2008/FGD_GMLSchema">
+  <gml:boundedBy>
+    <gml:Envelope srsName="http://www.opengis.net/def/crs/EPSG/0/6668">
+      <gml:lowerCorner>36.1100 140.0700</gml:lowerCorner>
+      <gml:upperCorner>36.1200 140.0850</gml:upperCorner>
+    </gml:Envelope>
+  </gml:boundedBy>
+  <BldL gml:id="BldL-1">
+    <fid>544000-BldL-1</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>普通建物</type>
+    <loc>
+      <gml:Curve gml:id="BldL-1-c">
+        <gml:segments>
+          <gml:LineStringSegment>
+            <gml:posList>36.1140 140.0768 36.1140 140.0773 36.1145 140.0773 36.1145 140.0768 36.1140 140.0768</gml:posList>
+          </gml:LineStringSegment>
+        </gml:segments>
+      </gml:Curve>
+    </loc>
+  </BldL>
+  <BldL gml:id="BldL-2">
+    <fid>544000-BldL-2</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>堅ろう建物</type>
+    <loc>
+      <gml:Curve gml:id="BldL-2-c">
+        <gml:segments>
+          <gml:LineStringSegment>
+            <gml:posList>36.1150 140.0780 36.1150 140.0782 36.1152 140.0782</gml:posList>
+          </gml:LineStringSegment>
+          <gml:LineStringSegment>
+            <gml:posList>36.1152 140.0782 36.1152 140.0780 36.1150 140.0780</gml:posList>
+          </gml:LineStringSegment>
+        </gml:segments>
+      </gml:Curve>
+    </loc>
+  </BldL>
+</Dataset>

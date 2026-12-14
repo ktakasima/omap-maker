@@ -1,0 +1,57 @@
+{
+  "build": {
+    "appId": "jp.omapmaker.app",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "data/**/*",
+      "package.json"
+    ],
+    "productName": "O-MAPメーカー",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "O-MAPメーカー"
+    },
+    "portable": {
+      "artifactName": "OMAPMaker-${version}-portable-x64.exe"
+    }
+  },
+  "description": "O-MAPメーカー: Vector Mapmaker代替のWindowsローカルアプリ（オリエンテーリング地図作成用・基盤地図情報/DEM → 地理参照済み .omap）",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "src/main.js",
+  "name": "omap-maker",
+  "private": true,
+  "scripts": {
+    "dist": "electron-builder --win",
+    "start": "electron .",
+    "test": "node --test test/*.test.js"
+  },
+  "type": "commonjs",
+  "version": "0.1.0"
+}

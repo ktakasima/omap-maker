@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- フィクスチャ: RdEdg（道路縁）の種別属性による振り分け検証用。軽車道→504、徒歩道→505、真幅道路→501.2（道路縁そのまま・暫定）は確定。実データではない。 -->
+<Dataset xmlns:gml="http://www.opengis.net/gml/3.2" xmlns="http://fgd.gsi.go.jp/spec/2008/FGD_GMLSchema">
+  <RdEdg gml:id="RdEdg-keisha">
+    <fid>544000-RdEdg-keisha</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>軽車道</type>
+    <loc>
+      <gml:Curve gml:id="RdEdg-keisha-c">
+        <gml:segments>
+          <gml:LineStringSegment>
+            <gml:posList>36.1145 140.0650 36.1145 140.0750 36.1145 140.0850</gml:posList>
+          </gml:LineStringSegment>
+        </gml:segments>
+      </gml:Curve>
+    </loc>
+  </RdEdg>
+  <RdEdg gml:id="RdEdg-hosoko">
+    <fid>544000-RdEdg-hosoko</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>徒歩道</type>
+    <loc>
+      <gml:Curve gml:id="RdEdg-hosoko-c">
+        <gml:segments>
+          <gml:LineStringSegment>
+            <gml:posList>36.1155 140.0650 36.1155 140.0750 36.1155 140.0850</gml:posList>
+          </gml:LineStringSegment>
+        </gml:segments>
+      </gml:Curve>
+    </loc>
+  </RdEdg>
+  <RdEdg gml:id="RdEdg-shinpuku">
+    <fid>544000-RdEdg-shinpuku</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>真幅道路</type>
+    <loc>
+      <gml:Curve gml:id="RdEdg-shinpuku-c">
+        <gml:segments>
+          <gml:LineStringSegment>
+            <gml:posList>36.1165 140.0650 36.1165 140.0750 36.1165 140.0850</gml:posList>
+          </gml:LineStringSegment>
+        </gml:segments>
+      </gml:Curve>
+    </loc>
+  </RdEdg>
+</Dataset>

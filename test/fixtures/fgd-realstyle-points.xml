@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Dataset xsi:schemaLocation="http://fgd.gsi.go.jp/spec/2008/FGD_GMLSchema FGD_GMLSchema.xsd"
+	xmlns:gml="http://www.opengis.net/gml/3.2"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:xlink="http://www.w3.org/1999/xlink"
+	xmlns="http://fgd.gsi.go.jp/spec/2008/FGD_GMLSchema"
+	gml:id="Dataset1">
+<GCP gml:id="K1_544000_1">
+<fid>10-00100-0-2502-11718</fid>
+<lfSpanFr gml:id="K1_544000_1-1">
+<gml:timePosition>2026-02-17</gml:timePosition>
+</lfSpanFr>
+<devDate gml:id="K1_544000_1-2">
+<gml:timePosition>2026-03-10</gml:timePosition>
+</devDate>
+<orgGILvl>SJ11</orgGILvl>
+<vis>表示</vis>
+<pos>
+<gml:Point gml:id="K1_544000_1-g" srsName="fguuid:jgd2024.bl">
+<gml:pos>36.078101667 140.109311028</gml:pos>
+</gml:Point>
+</pos>
+<orgName>国土地理院</orgName>
+<type>水準点</type>
+<gcpClass>一等水準点</gcpClass>
+<gcpCode>L010000011233</gcpCode>
+<name>１１２３３</name>
+<B>129881.166</B>
+<L>504393.5197</L>
+<alti>23.821</alti>
+<altiAcc>3</altiAcc>
+</GCP>
+<ElevPt gml:id="K2_5040012960_1">
+<fid>50400-12960-i-438</fid>
+<lfSpanFr gml:id="K2_5040012960_1-1">
+<gml:timePosition>2025-08-15</gml:timePosition>
+</lfSpanFr>
+<devDate gml:id="K2_5040012960_1-2">
+<gml:timePosition>2026-03-10</gml:timePosition>
+</devDate>
+<orgGILvl>25000</orgGILvl>
+<vis>表示</vis>
+<pos>
+<gml:Point gml:id="K2_5040012960_1-g" srsName="fguuid:jgd2024.bl">
+<gml:pos>36.004591364 140.005533177</gml:pos>
+</gml:Point>
+</pos>
+<type>標高点（測点）</type>
+<alti>12</alti>
+</ElevPt>
+</Dataset>
