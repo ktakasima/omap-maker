@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- フィクスチャ: DEM（JPGIS GML）の構造を再現したもの。5列×4行、北西原点、欠測1点つき。実データではない。 -->
+<Dataset xmlns:gml="http://www.opengis.net/gml/3.2" xmlns="http://fgd.gsi.go.jp/spec/2008/FGD_GMLSchema">
+  <gml:boundedBy>
+    <gml:Envelope srsName="http://www.opengis.net/def/crs/EPSG/0/6668">
+      <gml:lowerCorner>36.1000 140.0600</gml:lowerCorner>
+      <gml:upperCorner>36.1300 140.0900</gml:upperCorner>
+    </gml:Envelope>
+  </gml:boundedBy>
+  <DEM>
+    <mesh>54401000</mesh>
+    <type>数値標高モデル</type>
+  </DEM>
+  <gml:RectifiedGridCoverage dimension="2">
+    <gml:domainSet>
+      <gml:RectifiedGrid dimension="2" srsName="http://www.opengis.net/def/crs/EPSG/0/6668">
+        <gml:limits>
+          <gml:GridEnvelope>
+            <gml:low>0 0</gml:low>
+            <gml:high>4 3</gml:high>
+          </gml:GridEnvelope>
+        </gml:limits>
+        <gml:axisLabels>x y</gml:axisLabels>
+        <gml:origin>
+          <gml:Point gml:id="dem-origin">
+            <gml:pos>36.1300 140.0600</gml:pos>
+          </gml:Point>
+        </gml:origin>
+        <gml:offsetVector>0 0.0075</gml:offsetVector>
+        <gml:offsetVector>-0.0075 0</gml:offsetVector>
+      </gml:RectifiedGrid>
+    </gml:domainSet>
+    <gml:rangeSet>
+      <gml:DataBlock>
+        <gml:rangeParameters/>
+        <gml:tupleList>地表面,10.0
+地表面,12.0
+地表面,14.0
+地表面,12.0
+地表面,10.0
+地表面,12.0
+地表面,20.0
+地表面,28.0
+地表面,20.0
+地表面,12.0
+地表面,12.0
+地表面,20.0
+地表面,28.0
+地表面,20.0
+地表面,-9999.
+地表面,10.0
+地表面,12.0
+地表面,14.0
+地表面,12.0
+地表面,10.0</gml:tupleList>
+      </gml:DataBlock>
+    </gml:rangeSet>
+    <gml:coverageFunction>
+      <gml:GridFunction>
+        <gml:sequenceRule order="+x +y">Linear</gml:sequenceRule>
+        <gml:startPoint>0 0</gml:startPoint>
+      </gml:GridFunction>
+    </gml:coverageFunction>
+  </gml:RectifiedGridCoverage>
+</Dataset>

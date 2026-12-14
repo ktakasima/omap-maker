@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>O-MAPメーカー</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo UI", sans-serif; }
+  body { display: flex; flex-direction: column; overflow: hidden; background: #f3f4f6; }
+
+  header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 8px 14px; background: #14532d; color: #fff; flex: none;
+  }
+  header h1 { font-size: 17px; font-weight: 700; letter-spacing: .02em; }
+  header .privacy { font-size: 11.5px; opacity: .92; line-height: 1.45; }
+  header .privacy strong { color: #bbf7d0; }
+  #gsiBox { margin-left: auto; flex: none; display: flex; align-items: center; gap: 10px; }
+  #gsiLoginState { font-size: 12px; color: #e7f6ec; white-space: nowrap; }
+  #gsiLoginBtn {
+    font-size: 13.5px; font-weight: 700; padding: 7px 14px; border-radius: 8px;
+    border: 1.5px solid #fff; background: #fff; color: #14532d; cursor: pointer; white-space: nowrap;
+  }
+  #gsiLoginBtn:hover { background: #dcfce7; }
+  #gsiLoginBtn:disabled { opacity: .55; cursor: wait; }
+
+  #firstRunBanner {
+    display: none; flex: none; align-items: center; gap: 12px;
+    background: #fef9c3; color: #713f12; border-bottom: 1px solid #fde68a;
+    padding: 8px 14px; font-size: 13px; line-height: 1.5;
+  }
+  #firstRunBanner.open { display: flex; }
+  #firstRunBanner .grow { flex: 1; }
+  #firstRunBanner button {
+    flex: none; font-size: 12.5px; padding: 6px 12px; border-radius: 7px; cursor: pointer;
+    border: 1px solid #a16207; background: #fff; color: #713f12;
+  }
+  #firstRunBanner button.primary { background: #16a34a; border-color: #16a34a; color: #fff; font-weight: 700; }
+
+  #mapWrap { position: relative; flex: 1; overflow: hidden; background: #e5e7eb; }
+  #map { position: absolute; inset: 0; cursor: grab; }
+  #map:active { cursor: grabbing; }
+  #map img.tile {
+    position: absolute; width: 256px; height: 256px;
+    user-select: none; -webkit-user-drag: none; pointer-events: none;
+  }
+  /* z-index は必須: タイル画像が後から #map に追加されるため、指定がないと
+     枠線がタイルの下に隠れて見えなくなる（ハンドルは z-index:3 で別途表示） */
+  #rectEl {
+    position: absolute; z-index: 2;
+    border: 2px solid #15803d;
+    background: rgba(22, 163, 74, .12);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 0 0 1px rgba(255,255,255,.55) inset;
+    cursor: move;
+  }
+  .handle {
+    position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+    background: #fff; border: 2.5px solid #16a34a; border-radius: 3px; z-index: 3;
+  }
+  .handle[data-pos="nw"] { cursor: nwse-resize; } .handle[data-pos="se"] { cursor: nwse-resize; }
+  .handle[data-pos="ne"] { cursor: nesw-resize; } .handle[data-pos="sw"] { cursor: nesw-resize; }
+  .handle[data-pos="n"] { cursor: ns-resize; } .handle[data-pos="s"] { cursor: ns-resize; }
+  .handle[data-pos="e"] { cursor: ew-resize; } .handle[data-pos="w"] { cursor: ew-resize; }
+  .attribution {
+    position: absolute; right: 6px; bottom: 4px; z-index: 5;
+    font-size: 10.5px; color: #374151; background: rgba(255,255,255,.75);
+    padding: 1px 5px; border-radius: 3px; pointer-events: none;
+  }
+  .zoomCtl {
+    position: absolute; left: 10px; top: 10px; z-index: 6; display: flex; flex-direction: column; gap: 4px;
+  }
+  .zoomCtl button {
+    width: 32px; height: 32px; font-size: 17px; line-height: 1; cursor: pointer;
+    background: #fff; border: 1px solid #9ca3af; border-radius: 6px; color: #111827;
+  }
+
+  /* max-height は必須: 地図領域（#mapWrap）より高くなると下部が切り取られて
+     到達できなくなるため、パネルは地図領域内に収め、.body 側をスクロールさせる。
+     summary（見出し）はスクロールさせず常に表示する */
+  #settings {
+    position: absolute; right: 10px; top: 10px; z-index: 6; width: 292px;
+    max-height: calc(100% - 20px);
+    display: flex; flex-direction: column;
+    background: rgba(255,255,255,.97); border: 1px solid #d1d5db; border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.18); font-size: 13px; color: #111827;
+    overflow: hidden;
+  }
+  /* 見出しは濃緑のボタン形状にして、検索窓（白い入力欄）と見間違えないようにする */
+  #settings summary {
+    cursor: pointer; padding: 9px 12px; font-weight: 700; list-style: none;
+    display: flex; justify-content: space-between; align-items: center; flex: none;
+    background: #14532d; color: #fff;
+  }
+  #settings summary .chev { font-size: 12px; transition: transform .15s; }
+  #settings[open ] summary .chev { transform: rotate(180deg); }
+  #settings summary::-webkit-details-marker { display: none; }
+  #settings .body {
+    padding: 2px 12px 12px; display: grid; gap: 10px;
+    overflow-y: auto; min-height: 0; flex: 1;
+  }
+  #settings label { display: grid; gap: 4px; font-size: 12px; color: #374151; }
+  #settings select, #settings input[type="number"] {
+    font-size: 13.5px; padding: 5px 7px; border: 1px solid #9ca3af; border-radius: 6px; background: #fff;
+  }
+  #settings .hint { font-size: 11px; color: #6b7280; line-height: 1.5; }
+  #fileList { display: grid; gap: 3px; font-size: 12px; }
+  #fileList .row { display: flex; justify-content: space-between; gap: 6px; align-items: center;
+    background: #f3f4f6; border-radius: 5px; padding: 3px 7px; }
+  #fileList .row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #fileList .row button { border: none; background: none; color: #b91c1c; cursor: pointer; font-size: 13px; flex: none; }
+  .smallBtn {
+    font-size: 12.5px; padding: 5px 10px; border: 1px solid #9ca3af; border-radius: 6px;
+    background: #fff; cursor: pointer;
+  }
+
+  footer {
+    flex: none; background: #fff; border-top: 1px solid #d1d5db;
+    padding: 9px 14px; display: flex; align-items: center; gap: 16px;
+  }
+  #rectInfo { font-size: 12.5px; color: #1f2937; line-height: 1.55; flex: 1; min-width: 0; }
+  #rectInfo .mono { font-variant-numeric: tabular-nums; }
+  #okBtn {
+    flex: none; font-size: 19px; font-weight: 800; color: #fff; background: #16a34a;
+    border: none; border-radius: 12px; padding: 15px 44px; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(22,163,74,.45);
+  }
+  #okBtn:hover { background: #15803d; }
+  #okBtn:disabled { background: #9ca3af; box-shadow: none; cursor: wait; }
+  #redrawBtn { flex: none; }
+
+  #overlay {
+    position: fixed; inset: 0; background: rgba(17,24,39,.55); z-index: 50;
+    display: none; align-items: center; justify-content: center;
+  }
+  #overlay.open { display: flex; }
+  .panel {
+    background: #fff; border-radius: 14px; width: min(560px, 92vw); max-height: 86vh;
+    overflow: auto; padding: 20px 22px; box-shadow: 0 12px 40px rgba(0,0,0,.35);
+  }
+  .panel h2 { font-size: 16px; margin-bottom: 12px; }
+  #stageList { list-style: none; display: grid; gap: 7px; font-size: 14px; }
+  #stageList li { color: #9ca3af; display: flex; gap: 8px; align-items: baseline; }
+  #stageList li.active { color: #111827; font-weight: 700; }
+  #stageList li.done { color: #16a34a; }
+  #stageList .detail { font-size: 12px; color: #6b7280; font-weight: 400; }
+  #resultBox { margin-top: 14px; font-size: 13px; line-height: 1.65; display: none; }
+  #resultBox .warnTitle { font-weight: 700; color: #b45309; margin-top: 8px; }
+  #resultBox ul { margin-left: 18px; color: #92400e; }
+  #resultBox .okMsg { color: #15803d; font-weight: 700; }
+  .panel .buttons { margin-top: 16px; display: flex; gap: 10px; justify-content: flex-end; }
+  .panel .buttons button {
+    font-size: 14px; padding: 8px 18px; border-radius: 8px; cursor: pointer;
+    border: 1px solid #9ca3af; background: #fff;
+  }
+  .panel .buttons button.primary { background: #16a34a; color: #fff; border-color: #16a34a; font-weight: 700; }
+  .errText { color: #b91c1c; font-size: 13px; margin-top: 10px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>O-MAPメーカー</h1>
+  <div class="privacy">
+    処理は<strong>このPCの中で完結</strong>します。選んだ範囲の座標やデータを開発者のサーバーへ送ることはありません（通信は国土地理院からの取得のみ）。
+  </div>
+  <div id="gsiBox">
+    <div id="gsiLoginState">地理院：ログイン状態を確認中…</div>
+    <button id="gsiLoginBtn">地理院にログイン</button>
+  </div>
+</header>
+
+<div id="firstRunBanner">
+  <div class="grow">はじめての利用ですか？ <strong>地理院にログイン</strong>すると、OKを押すだけで基本項目（建物・道路など）と数値標高モデル（DEM）を自動で取得できます。ログインは画面右上のボタンからも行えます。</div>
+  <button id="bannerLoginBtn" class="primary">地理院にログイン</button>
+  <button id="bannerCloseBtn">あとで</button>
+</div>
+
+<div id="mapWrap">
+  <div id="map"></div>
+  <div class="zoomCtl">
+    <button id="zoomIn" title="拡大">＋</button>
+    <button id="zoomOut" title="縮小">－</button>
+  </div>
+
+  <details id="settings">
+    <summary><span>設定</span><span class="chev">▾</span></summary>
+    <div class="body">
+      <div class="hint">通常は変更不要です。縮尺や等高線の間隔などを変えたいときだけ開いてください。</div>
+      <label>縮尺
+        <select id="scaleSel">
+          <option value="15000">1:15000</option>
+          <option value="10000" selected>1:10000</option>
+          <option value="7500">1:7500</option>
+          <option value="4000">1:4000</option>
+          <option value="3000">1:3000</option>
+        </select>
+      </label>
+      <label>等高線の間隔
+        <select id="intervalSel">
+          <option value="1">1 m</option>
+          <option value="2.5">2.5 m</option>
+          <option value="5" selected>5 m</option>
+          <option value="10">10 m</option>
+        </select>
+      </label>
+      <label>DEM（数値標高モデル）の種類
+        <select id="demTypeSel">
+          <option value="DEM1A">1m（高精度）</option>
+          <option value="DEM5A" selected>5m（標準）</option>
+          <option value="DEM10B">10m（軽量）</option>
+        </select>
+      </label>
+      <div class="hint" id="dem1mNote" style="display:none;color:#b45309">
+        注意：1m DEM は非常に細かい分、データ容量が極めて大きく（3次メッシュ1件で約200MB）、ダウンロードと処理に時間がかかります。広い範囲を選ぶときは特にご注意ください。
+      </div>
+      <div class="hint">
+        DEM の種類は、地理院にログインして自動取得するときに使います。未ログイン時は標高タイル（DEM5A 相当）から等高線を作るため、選んだ種類と異なる場合があります（その場合は完了画面に注記が出ます）。
+      </div>
+      <label>平面直角座標系
+        <select id="zoneSel"></select>
+      </label>
+      <div>
+        <div style="font-size:12px;color:#374151;margin-bottom:4px">基盤地図情報・DEMファイル（任意）</div>
+        <div id="fileList"></div>
+        <button class="smallBtn" id="addFilesBtn" style="margin-top:5px">＋ ファイルを追加</button>
+        <div class="hint" style="margin-top:5px">
+          ダウンロード済みの基盤地図情報（ZIP／XML）や DEM（XML）を追加すると、建物・道路・水域などの地物も取り込みます。等高線は、追加した DEM があればその DEM から、なければ地理院にログインして取得する基盤地図情報 DEM（上で選んだ種類）から生成します。どちらも使えない場合は、標高タイルから生成します。
+        </div>
+      </div>
+      <div class="hint">
+        地理院からの自動取得（基本項目・DEM）を使うには、画面右上の「地理院にログイン」からログインしてください。ログインすると、OKボタンを押したときに自動で取得します。IDとパスワードは地理院の公式ログインページでのみ入力し、このアプリがパスワードを扱うことはありません。ログインは初回のみで、このPCの中に保持されます。
+      </div>
+      <div class="hint">
+        偏角は国土地理院 磁気図2020.0年値から自動設定します。
+      </div>
+    </div>
+  </details>
+
+  <div class="attribution">地理院タイル（国土地理院）</div>
+</div>
+
+<footer>
+  <div id="rectInfo">地図を読み込んでいます…</div>
+  <button class="smallBtn" id="redrawBtn">矩形を描き直す</button>
+  <button id="okBtn">OK ─ .omap を作成</button>
+</footer>
+
+<div id="overlay">
+  <div class="panel">
+    <h2 id="overlayTitle">.omap を作成中…</h2>
+    <ul id="stageList"></ul>
+    <div id="resultBox"></div>
+    <div class="errText" id="errText"></div>
+    <div class="buttons">
+      <button id="closeBtn">閉じる</button>
+      <button id="saveBtn" class="primary" style="display:none">保存する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================= 地図（地理院タイル std） ================= */
+const TILE = 256;
+const mapEl = document.getElementById('map');
+const wrapEl = document.getElementById('mapWrap');
+const state = {
+  center: { lat: 36.114323, lon: 140.077064 }, // 筑波大学付近
+  zoom: 14,
+  rect: null, // {south, west, north, east}
+  redraw: false,
+  inputFiles: [], // {name, path}
+  generating: false,
+};
+
+const clampLat = (lat) => Math.max(-85.0511, Math.min(85.0511, lat));
+function lonToWorldX(lon, z) { return ((lon + 180) / 360) * TILE * 2 ** z; }
+function latToWorldY(lat, z) {
+  const r = (clampLat(lat) * Math.PI) / 180;
+  return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * TILE * 2 ** z;
+}
+function worldXToLon(x, z) { return (x / (TILE * 2 ** z)) * 360 - 180; }
+function worldYToLat(y, z) {
+  const n = Math.PI * (1 - (2 * y) / (TILE * 2 ** z));
+  return (Math.atan(Math.sinh(n)) * 180) / Math.PI;
+}
+function centerWorld(z) {
+  return { x: lonToWorldX(state.center.lon, z), y: latToWorldY(state.center.lat, z) };
+}
+/** ワールド座標 → 画面座標（mapWrap 左上原点） */
+function worldToScreen(wx, wy) {
+  const c = centerWorld(state.zoom);
+  return { x: wx - c.x + wrapEl.clientWidth / 2, y: wy - c.y + wrapEl.clientHeight / 2 };
+}
+function screenToWorld(sx, sy) {
+  const c = centerWorld(state.zoom);
+  return { x: sx + c.x - wrapEl.clientWidth / 2, y: sy + c.y - wrapEl.clientHeight / 2 };
+}
+function screenToLatLon(sx, sy) {
+  const w = screenToWorld(sx, sy);
+  return { lat: worldYToLat(w.y, state.zoom), lon: worldXToLon(w.x, state.zoom) };
+}
+
+const tilePool = new Map();
+function renderTiles() {
+  const z = state.zoom;
+  const maxIdx = 2 ** z - 1;
+  const tl = screenToWorld(0, 0);
+  const br = screenToWorld(wrapEl.clientWidth, wrapEl.clientHeight);
+  const x0 = Math.max(0, Math.floor(tl.x / TILE)), x1 = Math.min(maxIdx, Math.floor(br.x / TILE));
+  const y0 = Math.max(0, Math.floor(tl.y / TILE)), y1 = Math.min(maxIdx, Math.floor(br.y / TILE));
+  const needed = new Set();
+  for (let ty = y0; ty <= y1; ty++) {
+    for (let tx = x0; tx <= x1; tx++) {
+      const key = `${z}/${tx}/${ty}`;
+      needed.add(key);
+      let img = tilePool.get(key);
+      if (!img) {
+        img = document.createElement('img');
+        img.className = 'tile';
+        img.alt = '';
+        img.src = `https://cyberjapandata.gsi.go.jp/xyz/std/${z}/${tx}/${ty}.png`;
+        tilePool.set(key, img);
+        mapEl.appendChild(img);
+      }
+      const p = worldToScreen(tx * TILE, ty * TILE);
+      img.style.left = `${p.x}px`;
+      img.style.top = `${p.y}px`;
+    }
+  }
+  for (const [key, img] of tilePool) {
+    if (!needed.has(key)) { img.remove(); tilePool.delete(key); }
+  }
+}
+
+/* ================= 矩形 ================= */
+const rectEl = document.createElement('div');
+rectEl.id = 'rectEl';
+mapEl.appendChild(rectEl);
+const HANDLE_POS = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+const handles = {};
+for (const pos of HANDLE_POS) {
+  const h = document.createElement('div');
+  h.className = 'handle';
+  h.dataset.pos = pos;
+  mapEl.appendChild(h);
+  handles[pos] = h;
+}
+
+function rectScreen() {
+  const r = state.rect;
+  const nw = worldToScreen(lonToWorldX(r.west, state.zoom), latToWorldY(r.north, state.zoom));
+  const se = worldToScreen(lonToWorldX(r.east, state.zoom), latToWorldY(r.south, state.zoom));
+  return { left: nw.x, top: nw.y, right: se.x, bottom: se.y, width: se.x - nw.x, height: se.y - nw.y };
+}
+function renderRect() {
+  if (!state.rect) { rectEl.style.display = 'none'; for (const p of HANDLE_POS) handles[p].style.display = 'none'; return; }
+  const s = rectScreen();
+  rectEl.style.display = 'block';
+  rectEl.style.left = `${s.left}px`; rectEl.style.top = `${s.top}px`;
+  rectEl.style.width = `${s.width}px`; rectEl.style.height = `${s.height}px`;
+  const at = {
+    nw: [s.left, s.top], n: [(s.left + s.right) / 2, s.top], ne: [s.right, s.top],
+    e: [s.right, (s.top + s.bottom) / 2], se: [s.right, s.bottom],
+    s: [(s.left + s.right) / 2, s.bottom], sw: [s.left, s.bottom], w: [s.left, (s.top + s.bottom) / 2],
+  };
+  for (const p of HANDLE_POS) {
+    handles[p].style.display = 'block';
+    handles[p].style.left = `${at[p][0]}px`;
+    handles[p].style.top = `${at[p][1]}px`;
+  }
+}
+function render() { renderTiles(); renderRect(); updateInfo(); }
+
+/* ---- 情報表示（緯度経度・距離・面積・紙面サイズ） ---- */
+// 距離表示用: GRS80 の子午線・卯酉線曲率半径から 1 度あたりの距離を計算する
+function metersPerDeg(lat) {
+  const phi = (lat * Math.PI) / 180;
+  const a = 6378137.0, e2 = 0.00669438002301188;
+  const m = (a * (1 - e2)) / Math.pow(1 - e2 * Math.sin(phi) ** 2, 1.5);
+  const n = a / Math.sqrt(1 - e2 * Math.sin(phi) ** 2);
+  return { lat: (Math.PI / 180) * m, lon: (Math.PI / 180) * n * Math.cos(phi) };
+}
+function fmt(n, digits = 5) { return n.toFixed(digits); }
+let lastInfoKey = '';
+async function updateInfo() {
+  const el = document.getElementById('rectInfo');
+  if (!state.rect) { el.textContent = '地図上でドラッグして矩形を描いてください。'; return; }
+  const r = state.rect;
+  const midLat = (r.south + r.north) / 2;
+  const mpd = metersPerDeg(midLat);
+  const wM = (r.east - r.west) * mpd.lon;
+  const hM = (r.north - r.south) * mpd.lat;
+  const scale = Number(document.getElementById('scaleSel').value);
+  const pw = (wM / scale) * 1000, ph = (hM / scale) * 1000;
+  const aFit = [[210, 297, 'A4'], [297, 420, 'A3'], [420, 594, 'A2'], [594, 841, 'A1'], [841, 1189, 'A0']]
+    .find(([aw, ah]) => (pw <= aw && ph <= ah) || (pw <= ah && ph <= aw));
+  el.innerHTML =
+    `<span class="mono">南西 ${fmt(r.south)}°, ${fmt(r.west)}° ／ 北東 ${fmt(r.north)}°, ${fmt(r.east)}°</span><br>` +
+    `<span class="mono">幅 ${Math.round(wM)} m × 高さ ${Math.round(hM)} m（面積 ${(wM * hM / 10000).toFixed(1)} ha）` +
+    ` ／ 紙面 ${Math.round(pw)} × ${Math.round(ph)} mm（1:${scale}${aFit ? `、${aFit[2]}に収まります` : '、A0判を超えます'}）</span>` +
+    ` <span id="meshInfo" style="color:#6b7280"></span>`;
+  const key = [r.south, r.west, r.north, r.east].map((v) => v.toFixed(5)).join(',');
+  if (key !== lastInfoKey && window.omapMaker) {
+    lastInfoKey = key;
+    try {
+      const info = await window.omapMaker.rectInfo(r);
+      const mi = document.getElementById('meshInfo');
+      if (mi && key === lastInfoKey) {
+        mi.textContent = `／ 平面直角 ${info.zone} 系（EPSG:${info.epsg}）・2次メッシュ ${info.mesh2.join('・')}・3次メッシュ ${info.mesh3Count} 枚`;
+      }
+    } catch (e) { /* 情報表示のみなので失敗は無視 */ }
+  }
+}
+
+/* ---- ドラッグ操作（移動・リサイズ・描画・パン） ---- */
+let drag = null;
+function evPos(e) {
+  const rect = wrapEl.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+mapEl.addEventListener('mousedown', (e) => {
+  const p = evPos(e);
+  if (state.redraw) {
+    const ll = screenToLatLon(p.x, p.y);
+    drag = { type: 'draw', start: ll, cur: ll };
+    state.rect = { south: ll.lat, west: ll.lon, north: ll.lat, east: ll.lon };
+    return;
+  }
+  const target = e.target;
+  if (target.classList && target.classList.contains('handle')) {
+    drag = { type: 'resize', pos: target.dataset.pos, orig: { ...state.rect } };
+  } else if (target === rectEl) {
+    drag = { type: 'move', startWorld: screenToWorld(p.x, p.y), orig: { ...state.rect } };
+  } else {
+    drag = { type: 'pan', start: p, center: { ...state.center } };
+  }
+  e.preventDefault();
+});
+window.addEventListener('mousemove', (e) => {
+  if (!drag) return;
+  const p = evPos(e);
+  if (drag.type === 'pan') {
+    const startWorld = {
+      x: lonToWorldX(drag.center.lon, state.zoom),
+      y: latToWorldY(drag.center.lat, state.zoom),
+    };
+    const nx = startWorld.x - (p.x - drag.start.x);
+    const ny = startWorld.y - (p.y - drag.start.y);
+    state.center = { lat: worldYToLat(ny, state.zoom), lon: worldXToLon(nx, state.zoom) };
+  } else if (drag.type === 'move') {
+    const w = screenToWorld(p.x, p.y);
+    const dLat = worldYToLat(w.y, state.zoom) - worldYToLat(drag.startWorld.y, state.zoom);
+    const dLon = worldXToLon(w.x, state.zoom) - worldXToLon(drag.startWorld.x, state.zoom);
+    state.rect = {
+      south: drag.orig.south + dLat, north: drag.orig.north + dLat,
+      west: drag.orig.west + dLon, east: drag.orig.east + dLon,
+    };
+  } else if (drag.type === 'resize') {
+    const ll = screenToLatLon(p.x, p.y);
+    const r = { ...drag.orig };
+    if (drag.pos.includes('n')) r.north = ll.lat;
+    if (drag.pos.includes('s')) r.south = ll.lat;
+    if (drag.pos.includes('e')) r.east = ll.lon;
+    if (drag.pos.includes('w')) r.west = ll.lon;
+    if (r.north - r.south > 0.0002 && r.east - r.west > 0.0002) state.rect = r;
+  } else if (drag.type === 'draw') {
+    const ll = screenToLatLon(p.x, p.y);
+    drag.cur = ll;
+    state.rect = {
+      south: Math.min(drag.start.lat, ll.lat), north: Math.max(drag.start.lat, ll.lat),
+      west: Math.min(drag.start.lon, ll.lon), east: Math.max(drag.start.lon, ll.lon),
+    };
+  }
+  render();
+});
+window.addEventListener('mouseup', () => {
+  if (drag && drag.type === 'draw') {
+    state.redraw = false;
+    document.getElementById('redrawBtn').textContent = '矩形を描き直す';
+    if (state.rect && (state.rect.north - state.rect.south < 0.0002 || state.rect.east - state.rect.west < 0.0002)) {
+      state.rect = defaultRect();
+    }
+  }
+  drag = null;
+  render();
+});
+mapEl.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const p = evPos(e);
+  const before = screenToLatLon(p.x, p.y);
+  const nz = Math.max(5, Math.min(18, state.zoom + (e.deltaY < 0 ? 1 : -1)));
+  if (nz === state.zoom) return;
+  state.zoom = nz;
+  const w = screenToWorld(p.x, p.y);
+  const dx = lonToWorldX(before.lon, nz) - w.x;
+  const dy = latToWorldY(before.lat, nz) - w.y;
+  const c = centerWorld(nz);
+  state.center = { lat: worldYToLat(c.y + dy, nz), lon: worldXToLon(c.x + dx, nz) };
+  render();
+}, { passive: false });
+document.getElementById('zoomIn').addEventListener('click', () => { state.zoom = Math.min(18, state.zoom + 1); render(); });
+document.getElementById('zoomOut').addEventListener('click', () => { state.zoom = Math.max(5, state.zoom - 1); render(); });
+window.addEventListener('resize', render);
+document.getElementById('redrawBtn').addEventListener('click', () => {
+  state.redraw = true;
+  document.getElementById('redrawBtn').textContent = '地図上でドラッグしてください…';
+});
+document.getElementById('scaleSel').addEventListener('change', updateInfo);
+
+function defaultRect() {
+  // 約 2,400 m × 1,700 m を中心に置く
+  const mpd = metersPerDeg(state.center.lat);
+  const dLon = 2400 / mpd.lon, dLat = 1700 / mpd.lat;
+  return {
+    south: state.center.lat - dLat / 2, north: state.center.lat + dLat / 2,
+    west: state.center.lon - dLon / 2, east: state.center.lon + dLon / 2,
+  };
+}
+
+/* ================= 設定（座標系セレクト） ================= */
+const zoneSel = document.getElementById('zoneSel');
+{
+  const auto = document.createElement('option');
+  auto.value = '0'; auto.textContent = '自動（位置から判定）'; auto.selected = true;
+  zoneSel.appendChild(auto);
+  for (let i = 1; i <= 19; i++) {
+    const o = document.createElement('option');
+    o.value = String(i); o.textContent = `${i} 系`;
+    zoneSel.appendChild(o);
+  }
+}
+
+/* ================= DEM 種別の選択（このPC内だけに記録し、外部送信はしない） ================= */
+const DEM_TYPE_KEY = 'omap-maker-dem-type-v1';
+const demTypeSel = document.getElementById('demTypeSel');
+const dem1mNote = document.getElementById('dem1mNote');
+function applyDemTypeNote() {
+  dem1mNote.style.display = demTypeSel.value === 'DEM1A' ? 'block' : 'none';
+}
+try {
+  const savedDemType = localStorage.getItem(DEM_TYPE_KEY);
+  if (savedDemType && [...demTypeSel.options].some((o) => o.value === savedDemType)) {
+    demTypeSel.value = savedDemType;
+  }
+} catch (e) { /* localStorage が使えない環境では既定（5m）のまま */ }
+demTypeSel.addEventListener('change', () => {
+  applyDemTypeNote();
+  try { localStorage.setItem(DEM_TYPE_KEY, demTypeSel.value); } catch (e) { /* 保存できない環境では保持しない */ }
+});
+applyDemTypeNote();
+
+/* ================= 補助入力ファイル ================= */
+const fileListEl = document.getElementById('fileList');
+function renderFileList() {
+  fileListEl.innerHTML = '';
+  state.inputFiles.forEach((f, i) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const name = document.createElement('span');
+    name.textContent = f.name;
+    const del = document.createElement('button');
+    del.textContent = '✕';
+    del.title = '削除';
+    del.addEventListener('click', () => { state.inputFiles.splice(i, 1); renderFileList(); });
+    row.append(name, del);
+    fileListEl.appendChild(row);
+  });
+}
+document.getElementById('addFilesBtn').addEventListener('click', async () => {
+  if (!window.omapMaker) { alert('この画面はアプリ内でのみ動作します'); return; }
+  const picked = await window.omapMaker.selectInputFiles();
+  for (const f of picked) {
+    if (!state.inputFiles.some((x) => x.path === f.path)) state.inputFiles.push(f);
+  }
+  renderFileList();
+});
+
+/* ================= 地理院ログイン ================= */
+const gsiStateEl = document.getElementById('gsiLoginState');
+const gsiLoginBtn = document.getElementById('gsiLoginBtn');
+async function refreshGsiState() {
+  if (!window.omapMaker || !window.omapMaker.gsiLoginState) {
+    gsiStateEl.textContent = '地理院：アプリ内でのみ利用できます';
+    return;
+  }
+  try {
+    const s = await window.omapMaker.gsiLoginState();
+    if (s.login) {
+      gsiStateEl.textContent = `地理院ログイン済み（ID: ${s.userId}）`;
+      gsiLoginBtn.textContent = '再ログイン';
+      markGuided(); // ログインできたら初回案内バナーは不要
+    } else {
+      gsiStateEl.textContent = '地理院：未ログイン';
+      gsiLoginBtn.textContent = '地理院にログイン';
+    }
+  } catch (e) {
+    gsiStateEl.textContent = '地理院：状態を確認できませんでした';
+  }
+}
+gsiLoginBtn.addEventListener('click', async () => {
+  if (!window.omapMaker) { alert('この画面はアプリ内でのみ動作します'); return; }
+  gsiLoginBtn.disabled = true;
+  try {
+    await window.omapMaker.gsiLogin();
+  } finally {
+    gsiLoginBtn.disabled = false;
+  }
+  refreshGsiState();
+});
+refreshGsiState();
+
+/* ================= 初回案内バナー（このPC内だけに記録し、外部送信はしない） ================= */
+const FIRST_RUN_KEY = 'omap-maker-guided-v1';
+const firstRunBanner = document.getElementById('firstRunBanner');
+function markGuided() {
+  firstRunBanner.classList.remove('open');
+  try { localStorage.setItem(FIRST_RUN_KEY, '1'); } catch (e) { /* 保存できない環境では毎回出さないよう表示だけ消す */ }
+}
+document.getElementById('bannerCloseBtn').addEventListener('click', markGuided);
+document.getElementById('bannerLoginBtn').addEventListener('click', () => { gsiLoginBtn.click(); });
+try {
+  if (!localStorage.getItem(FIRST_RUN_KEY)) firstRunBanner.classList.add('open');
+} catch (e) { /* localStorage が使えない環境ではバナーを出さない */ }
+
+/* ================= 生成と保存 ================= */
+const STAGE_DEFS = [
+  ['prepare', '準備（座標系の決定・メッシュ算出）'],
+  ['download', '地理院から取得中（基本項目・DEM）'],
+  ['elevation', '標高タイル取得中'],
+  ['contour', '等高線生成中'],
+  ['vector', 'ベクトル処理中（基盤地図情報・DEMファイル）'],
+  ['omap', '.omap 作成中'],
+];
+const overlay = document.getElementById('overlay');
+const stageListEl = document.getElementById('stageList');
+const resultBox = document.getElementById('resultBox');
+const errText = document.getElementById('errText');
+const saveBtn = document.getElementById('saveBtn');
+let stageEls = {};
+
+function openOverlay() {
+  overlay.classList.add('open');
+  document.getElementById('overlayTitle').textContent = '.omap を作成中…';
+  stageListEl.innerHTML = '';
+  stageEls = {};
+  for (const [id, label] of STAGE_DEFS) {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="mark">○</span><span>${label}</span><span class="detail"></span>`;
+    stageListEl.appendChild(li);
+    stageEls[id] = li;
+  }
+  resultBox.style.display = 'none';
+  resultBox.innerHTML = '';
+  errText.textContent = '';
+  saveBtn.style.display = 'none';
+}
+function onProgress(p) {
+  let passed = true;
+  for (const [id] of STAGE_DEFS) {
+    const li = stageEls[id];
+    if (!li) continue;
+    if (id === p.stage) {
+      passed = false;
+      li.className = 'active';
+      li.querySelector('.mark').textContent = '●';
+      if (p.detail) li.querySelector('.detail').textContent = p.detail;
+    } else if (passed) {
+      li.className = 'done';
+      li.querySelector('.mark').textContent = '✓';
+    }
+  }
+}
+if (window.omapMaker) window.omapMaker.onProgress(onProgress);
+
+function showResult(report) {
+  document.getElementById('overlayTitle').textContent = '作成が完了しました';
+  for (const [id] of STAGE_DEFS) {
+    const li = stageEls[id];
+    if (li) { li.className = 'done'; li.querySelector('.mark').textContent = '✓'; }
+  }
+  const counts = Object.entries(report.objectCounts)
+    .map(([code, n]) => `${code}: ${n}`).join('、') || 'なし';
+  let html = `<div class="okMsg">.omap を生成しました（オブジェクト ${report.generatedObjects} 件）</div>` +
+    `<div>内訳: ${counts}</div>` +
+    `<div>座標系: 平面直角 ${report.zone} 系（EPSG:${report.epsg}）／縮尺 1:${report.scale}／等高線間隔 ${report.contourInterval} m／偏角 ${report.declination}°</div>`;
+  if (report.elevation) {
+    html += `<div>標高: ${report.elevation.datasetLabel}（ズーム ${report.elevation.zoom}、${report.elevation.tileCount} タイル、標高 ${report.elevation.minZ.toFixed(1)}〜${report.elevation.maxZ.toFixed(1)} m）から等高線 ${report.tileContourCount} 本</div>`;
+  }
+  if (report.gsi && report.gsi.downloadedFiles && report.gsi.downloadedFiles.length) {
+    html += `<div>地理院から取得: ${report.gsi.downloadedFiles.join('、')}</div>`;
+  }
+  if (report.gsi && report.gsi.demTypesUsed && report.gsi.demTypesUsed.length) {
+    html += `<div>使用した DEM: ${report.gsi.demTypesUsed.join('・')}</div>`;
+  }
+  if (report.demNote) {
+    html += `<div style="color:#b45309">${report.demNote}</div>`;
+  }
+  if (report.files && report.files.length) {
+    html += `<div>読み込んだファイル: ${report.files.map((f) => f.entry || f.name).join('、')}</div>`;
+  }
+  if (report.warnings && report.warnings.length) {
+    html += `<div class="warnTitle">警告（取得・変換できなかったもの）</div><ul>` +
+      report.warnings.map((w) => `<li>${w}</li>`).join('') + `</ul>`;
+  }
+  resultBox.innerHTML = html;
+  resultBox.style.display = 'block';
+  saveBtn.style.display = 'inline-block';
+}
+
+document.getElementById('okBtn').addEventListener('click', async () => {
+  if (state.generating) return;
+  if (!window.omapMaker) { alert('この画面はアプリ内でのみ動作します'); return; }
+  if (!state.rect) { alert('先に矩形を選んでください'); return; }
+  state.generating = true;
+  document.getElementById('okBtn').disabled = true;
+  openOverlay();
+  try {
+    const zone = Number(zoneSel.value);
+    const report = await window.omapMaker.generate({
+      rect: state.rect,
+      scale: Number(document.getElementById('scaleSel').value),
+      contourInterval: Number(document.getElementById('intervalSel').value),
+      demType: demTypeSel.value,
+      zone: zone === 0 ? null : zone,
+      inputFiles: state.inputFiles,
+    });
+    showResult(report);
+  } catch (e) {
+    document.getElementById('overlayTitle').textContent = '作成に失敗しました';
+    errText.textContent = String((e && e.message) || e);
+  } finally {
+    state.generating = false;
+    document.getElementById('okBtn').disabled = false;
+  }
+});
+
+saveBtn.addEventListener('click', async () => {
+  const name = `omap_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.omap`;
+  const r = await window.omapMaker.saveOmap(name);
+  if (r.saved) {
+    resultBox.innerHTML += `<div class="okMsg">保存しました: ${r.path}</div>`;
+    saveBtn.style.display = 'none';
+  }
+});
+document.getElementById('closeBtn').addEventListener('click', () => overlay.classList.remove('open'));
+
+/* ================= 初期表示 ================= */
+state.rect = defaultRect();
+render();
+renderFileList();
+if (!window.omapMaker) {
+  document.getElementById('rectInfo').innerHTML +=
+    '<br><span style="color:#b91c1c">※ ブラウザで直接開いているため、生成機能は使えません（アプリとして起動してください）。</span>';
+}
+</script>
+</body>
+</html>

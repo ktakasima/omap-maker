@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- フィクスチャ: AdmBdry（行政区画界線）・AdmArea（行政区画）・CommBdry（町字界線）。実データではない。座標は統合テストの矩形（36.1128–36.1172, 140.06–140.09）内外にまたがるよう置いている。 -->
+<Dataset xmlns:gml="http://www.opengis.net/gml/3.2" xmlns="http://fgd.gsi.go.jp/spec/2008/FGD_GMLSchema">
+  <AdmBdry gml:id="AdmBdry-1">
+    <fid>544000-AdmBdry-1</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>市区町村界</type>
+    <loc>
+      <gml:Curve gml:id="AdmBdry-1-c">
+        <gml:segments>
+          <gml:LineStringSegment>
+            <gml:posList>36.1110 140.0650 36.1150 140.0650 36.1190 140.0650</gml:posList>
+          </gml:LineStringSegment>
+        </gml:segments>
+      </gml:Curve>
+    </loc>
+  </AdmBdry>
+  <AdmArea gml:id="AdmArea-1">
+    <fid>544000-AdmArea-1</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>市区町村</type>
+    <name>fixture市</name>
+    <loc>
+      <gml:Surface gml:id="AdmArea-1-s">
+        <gml:patches>
+          <gml:PolygonPatch>
+            <gml:exterior>
+              <gml:Ring>
+                <gml:curveMember>
+                  <gml:Curve gml:id="AdmArea-1-e1">
+                    <gml:segments>
+                      <gml:LineStringSegment>
+                        <gml:posList>36.1140 140.0700 36.1140 140.0720 36.1160 140.0720 36.1160 140.0700 36.1140 140.0700</gml:posList>
+                      </gml:LineStringSegment>
+                    </gml:segments>
+                  </gml:Curve>
+                </gml:curveMember>
+              </gml:Ring>
+            </gml:exterior>
+          </gml:PolygonPatch>
+        </gml:patches>
+      </gml:Surface>
+    </loc>
+  </AdmArea>
+  <CommBdry gml:id="CommBdry-1">
+    <fid>544000-CommBdry-1</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>町字界</type>
+    <loc>
+      <gml:Curve gml:id="CommBdry-1-c">
+        <gml:segments>
+          <gml:LineStringSegment>
+            <gml:posList>36.1130 140.0680 36.1130 140.0750 36.1130 140.0850</gml:posList>
+          </gml:LineStringSegment>
+        </gml:segments>
+      </gml:Curve>
+    </loc>
+  </CommBdry>
+</Dataset>

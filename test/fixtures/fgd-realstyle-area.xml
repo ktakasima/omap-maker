@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Dataset xsi:schemaLocation="http://fgd.gsi.go.jp/spec/2008/FGD_GMLSchema FGD_GMLSchema.xsd"
+	xmlns:gml="http://www.opengis.net/gml/3.2"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:xlink="http://www.w3.org/1999/xlink"
+	xmlns="http://fgd.gsi.go.jp/spec/2008/FGD_GMLSchema"
+	gml:id="Dataset1">
+<BldA gml:id="K17_5040012960_1">
+<fid>20260310-50415-12966-s-6121</fid>
+<lfSpanFr gml:id="K17_5040012960_1-1">
+<gml:timePosition>2026-03-10</gml:timePosition>
+</lfSpanFr>
+<devDate gml:id="K17_5040012960_1-2">
+<gml:timePosition>2026-03-10</gml:timePosition>
+</devDate>
+<orgGILvl>2500</orgGILvl>
+<area>
+<gml:Surface gml:id="K17_5040012960_1-g" srsName="fguuid:jgd2024.bl">
+<gml:patches>
+<gml:PolygonPatch>
+<gml:exterior>
+<gml:Ring>
+<gml:curveMember>
+<gml:Curve gml:id="K17_5040012960_1-3">
+<gml:segments>
+<gml:LineStringSegment>
+<gml:posList>
+36.025000000 140.041000000
+36.024000000 140.041000000
+36.024000000 140.042000000
+36.025000000 140.042000000
+36.025000000 140.041000000
+</gml:posList>
+</gml:LineStringSegment>
+</gml:segments>
+</gml:Curve>
+</gml:curveMember>
+</gml:Ring>
+</gml:exterior>
+<gml:interior>
+<gml:Ring>
+<gml:curveMember>
+<gml:Curve gml:id="K17_5040012960_1-4">
+<gml:segments>
+<gml:LineStringSegment>
+<gml:posList>
+36.024800000 140.041200000
+36.024200000 140.041200000
+36.024200000 140.041800000
+36.024800000 140.041800000
+36.024800000 140.041200000
+</gml:posList>
+</gml:LineStringSegment>
+</gml:segments>
+</gml:Curve>
+</gml:curveMember>
+</gml:Ring>
+</gml:interior>
+</gml:PolygonPatch>
+</gml:patches>
+</gml:Surface>
+</area>
+<type>普通建物</type>
+</BldA>
+</Dataset>

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+build-log.txt
+
+# 実データ・検証用ファイル（配布・公開対象外）
+realdata/
+reference/
+examples/
+*.zip

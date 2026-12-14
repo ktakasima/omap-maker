@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- フィクスチャ: ElevPt（標高点）・GCP（測量の基準点）。実データではない。 -->
+<Dataset xmlns:gml="http://www.opengis.net/gml/3.2" xmlns="http://fgd.gsi.go.jp/spec/2008/FGD_GMLSchema">
+  <ElevPt gml:id="ElevPt-1">
+    <fid>544000-ElevPt-1</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>標高点</type>
+    <alti>25.6</alti>
+    <loc>
+      <gml:Point gml:id="ElevPt-1-p">
+        <gml:pos>36.1143 140.0771</gml:pos>
+      </gml:Point>
+    </loc>
+  </ElevPt>
+  <ElevPt gml:id="ElevPt-2">
+    <fid>544000-ElevPt-2</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>標高点</type>
+    <alti>312.4</alti>
+    <loc>
+      <gml:Point gml:id="ElevPt-2-p">
+        <gml:pos>36.1158 140.0810</gml:pos>
+      </gml:Point>
+    </loc>
+  </ElevPt>
+  <!-- GCP-1: 標高属性なし（ドットのみ＋警告の検証用）。座標は統合テストの矩形内。 -->
+  <GCP gml:id="GCP-1">
+    <fid>544000-GCP-1</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>三角点</type>
+    <name>fixture三角点</name>
+    <loc>
+      <gml:Point gml:id="GCP-1-p">
+        <gml:pos>36.1165 140.0835</gml:pos>
+      </gml:Point>
+    </loc>
+  </GCP>
+  <!-- GCP-2: 標高属性つきの水準点（標高テキスト生成の検証用）。 -->
+  <GCP gml:id="GCP-2">
+    <fid>544000-GCP-2</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>水準点</type>
+    <name>fixture水準点</name>
+    <alti>103.2</alti>
+    <loc>
+      <gml:Point gml:id="GCP-2-p">
+        <gml:pos>36.1135 140.0720</gml:pos>
+      </gml:Point>
+    </loc>
+  </GCP>
+</Dataset>

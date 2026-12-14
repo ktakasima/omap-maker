@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- フィクスチャ: RdEdg（道路縁）・RailCL（軌道中心線）・WA（水域）・WL（水涯線）の混在。実データでは種別ごとに別ファイルになるが、パーサの汎用性検証のため1ファイルにまとめている。 -->
+<Dataset xmlns:gml="http://www.opengis.net/gml/3.2" xmlns="http://fgd.gsi.go.jp/spec/2008/FGD_GMLSchema">
+  <RdEdg gml:id="RdEdg-1">
+    <fid>544000-RdEdg-1</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>国道</type>
+    <loc>
+      <gml:Curve gml:id="RdEdg-1-c">
+        <gml:segments>
+          <gml:LineStringSegment>
+            <gml:posList>36.1120 140.0700 36.1130 140.0750 36.1140 140.0800 36.1150 140.0900</gml:posList>
+          </gml:LineStringSegment>
+        </gml:segments>
+      </gml:Curve>
+    </loc>
+  </RdEdg>
+  <RailCL gml:id="RailCL-1">
+    <fid>544000-RailCL-1</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>普通鉄道</type>
+    <loc>
+      <gml:Curve gml:id="RailCL-1-c">
+        <gml:segments>
+          <gml:LineStringSegment>
+            <gml:posList>36.1110 140.0720 36.1130 140.0740 36.1150 140.0760</gml:posList>
+          </gml:LineStringSegment>
+        </gml:segments>
+      </gml:Curve>
+    </loc>
+  </RailCL>
+  <WA gml:id="WA-1">
+    <fid>544000-WA-1</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>河川</type>
+    <loc>
+      <gml:Surface gml:id="WA-1-s">
+        <gml:patches>
+          <gml:PolygonPatch>
+            <gml:exterior>
+              <gml:Ring>
+                <gml:curveMember>
+                  <gml:Curve gml:id="WA-1-e1">
+                    <gml:segments>
+                      <gml:LineStringSegment>
+                        <gml:posList>36.1160 140.0780 36.1160 140.0790 36.1170 140.0790 36.1170 140.0780 36.1160 140.0780</gml:posList>
+                      </gml:LineStringSegment>
+                    </gml:segments>
+                  </gml:Curve>
+                </gml:curveMember>
+              </gml:Ring>
+            </gml:exterior>
+          </gml:PolygonPatch>
+        </gml:patches>
+      </gml:Surface>
+    </loc>
+  </WA>
+  <WL gml:id="WL-1">
+    <fid>544000-WL-1</fid>
+    <lfSpanFr>2011-04-01</lfSpanFr>
+    <tmpFlg>0</tmpFlg>
+    <orgGILvl>2500</orgGILvl>
+    <type>河川</type>
+    <loc>
+      <gml:Curve gml:id="WL-1-c">
+        <gml:segments>
+          <gml:LineStringSegment>
+            <gml:posList>36.1160 140.0780 36.1160 140.0790 36.1170 140.0790</gml:posList>
+          </gml:LineStringSegment>
+        </gml:segments>
+      </gml:Curve>
+    </loc>
+  </WL>
+</Dataset>
