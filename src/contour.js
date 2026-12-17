@@ -52,18 +52,29 @@ function cellSegments(z00, z10, z01, z11, level) {
     14: [[L, T]],
   };
   if (table[idx]) return table[idx].map(([a, b]) => [a(), b()]);
-  // サドル（5: NW+SE, 10: NE+SW）: 中心値で接続を決める（漸近線方式の簡易版）
+  // サドル（5: NW+SE, 10: NE+SW）: 双線形補間の鞍点値で接続を決める
+  // （漸近線方式）。鞍点値 s = (z00*z11 − z10*z01) / (z00 − z10 − z01 + z11)
+  // で、s がレベル以上ならレベル以上の領域がセル中央を通してつながる
+  // ため、レベル未満の角を囲む配線にする。分母が 0（鞍点が無限遠）の
+  // 場合は中心平均で代用する。中心平均の簡易判定は実データのサドル
+  // セルで漸近線方式と食い違う例が少なからずあった（2026-12-16 検証で
+  // 94件中12件）ため、v0.1.1 で漸近線方式に置き換えた。
   // ※ table と同じく、辺関数は必ず呼び出して座標に評価すること。
   //   かつて評価せずに関数オブジェクトのまま返したため、呼び出し側で
   //   関数に [0]/[1] アクセスして NaN 座標の線が生成され、実データ
   //   （量子化 DEM ではサドル配置が頻出）で .omap が開けなくなった
   //   （2026-12-09 実機 Mapper エラーで発覚）。
-  const center = (z00 + z10 + z01 + z11) / 4;
+  const denom = z00 - z10 - z01 + z11;
+  let decider = (z00 + z10 + z01 + z11) / 4; // 中心平均（フォールバック）
+  if (denom !== 0) {
+    const saddle = (z00 * z11 - z10 * z01) / denom;
+    if (Number.isFinite(saddle)) decider = saddle;
+  }
   let pairs = null;
   if (idx === 5) {
-    pairs = center >= level ? [[L, B], [T, R]] : [[L, T], [R, B]];
+    pairs = decider >= level ? [[L, B], [T, R]] : [[L, T], [R, B]];
   } else if (idx === 10) {
-    pairs = center >= level ? [[L, T], [R, B]] : [[L, B], [T, R]];
+    pairs = decider >= level ? [[L, T], [R, B]] : [[L, B], [T, R]];
   }
   if (pairs) return pairs.map(([a, b]) => [a(), b()]);
   return [];
