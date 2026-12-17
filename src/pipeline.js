@@ -18,8 +18,9 @@
  *               ダウンロードした DEM があればそちらを優先し、タイルは使わない
  *   contour   : 標高グリッド → 等高線（主曲線101／計曲線102、間隔の5本ごと）
  *   vector    : 補助入力（基盤地図情報 ZIP／XML、DEM XML）を読み、
- *               クリップ → 記号変換 → オブジェクト化。DEM ファイルからは
- *               等高線も生成する
+ *               クリップ → 記号変換 → オブジェクト化。DEM は全ファイル分を
+ *               蓄積し、格子間隔の一致するものを共通格子へ結合してから
+ *               等高線を生成する（メッシュ境界で線が切れないように）
  *   omap      : 偏角を自動設定（omap.js が地理院の偏角一覧から設定）して
  *               .omap を組み立てる
  *
@@ -30,6 +31,7 @@ const { latLonToXY, recommendZone, epsgOfZone } = require('./plane-rect');
 const { generateContours } = require('./contour');
 const { clipLine, clipFeatures } = require('./clip');
 const { loadInputFile } = require('./input-files');
+const { gridStep, mergeDemGrids } = require('./dem');
 const { featuresToObjects } = require('./convert');
 const { fetchElevationGrid } = require('./elevation-tile');
 const { buildOmap } = require('./omap');
@@ -128,10 +130,11 @@ function gridContoursToObjects(grid, interval, rect, zone) {
 
 /**
  * 読み込み済みファイル（loadInputFile の結果）を処理し、オブジェクト・
- * 警告・ファイル情報を acc に蓄積する。DEM からは等高線も生成する。
- * @returns {number} このファイルの DEM から生成した等高線の本数
+ * 警告・ファイル情報を acc に蓄積する。DEM はここでは等高線化せず
+ * acc.dems に貯める（全ファイル分をまとめて結合してから等高線化する
+ * ため。demContoursToObjects 参照）。
  */
-function applyLoadedFile(loaded, name, rect, zone, interval, acc) {
+function applyLoadedFile(loaded, name, rect, zone, acc) {
   for (const info of loaded.fileInfos) acc.fileReports.push({ name, ...info });
   if (loaded.parseErrors) acc.warnings.push(...loaded.parseErrors);
   if (loaded.features.length) {
@@ -141,13 +144,77 @@ function applyLoadedFile(loaded, name, rect, zone, interval, acc) {
     acc.warnings.push(...conv.warnings);
     acc.skipped.push(...conv.skipped);
   }
-  let demContours = 0;
   for (const d of loaded.dems) {
-    const r = gridContoursToObjects(d.dem, interval, rect, zone);
-    acc.objects.push(...r.objects);
-    demContours += r.objects.length;
+    acc.dems.push({ name: d.name, dem: d.dem });
   }
-  return demContours;
+}
+
+/**
+ * 蓄積した全 DEM から等高線を生成する。
+ *
+ * メッシュ境界で等高線が切れないよう、格子間隔の一致する DEM は
+ * 共通格子へ結合してから1回で等高線化する（v0.1.1 の修正。従来は
+ * ファイルごとに生成していたため、隣接ファイル同士が境界の節点列を
+ * 共有しない DEM では、境界をまたぐセルが処理されず線が切れた）。
+ *  - 間隔の異なる DEM 同士は結合しない（種別またぎの合成は TODO §11
+ *    の Ver2 課題）。間隔ごとに分けて生成し、その旨を警告に残す。
+ *  - 同じ間隔でも格子位置が合わず結合できない場合は、個別生成に倒し
+ *    て警告に残す。
+ * @param {Array<{name: string, dem: object}>} entries
+ * @returns {number} 生成した等高線オブジェクト数
+ */
+function demContoursToObjects(entries, interval, rect, zone, acc) {
+  if (!entries.length) return 0;
+  // 格子間隔でグループ化する（間隔はファイルごとの丸め誤差を吸収する
+  // ため相対差 1e-6 以内を同一とみなす）
+  const groups = [];
+  for (const e of entries) {
+    const step = gridStep(e.dem);
+    let group = null;
+    if (step) {
+      group = groups.find(
+        (g) =>
+          g.step &&
+          Math.abs(g.step.stepLat - step.stepLat) <= step.stepLat * 1e-6 &&
+          Math.abs(g.step.stepLon - step.stepLon) <= step.stepLon * 1e-6,
+      );
+    }
+    if (!group) {
+      group = { step, items: [] };
+      groups.push(group);
+    }
+    group.items.push(e);
+  }
+  let count = 0;
+  const runOne = (dem) => {
+    const r = gridContoursToObjects(dem, interval, rect, zone);
+    acc.objects.push(...r.objects);
+    count += r.objects.length;
+  };
+  for (const group of groups) {
+    if (group.items.length === 1) {
+      runOne(group.items[0].dem);
+      continue;
+    }
+    const merged = mergeDemGrids(group.items.map((e) => e.dem));
+    if (merged) {
+      runOne(merged);
+    } else {
+      acc.warnings.push(
+        `格子間隔の同じ DEM ${group.items.length} 件の格子位置が一致せず、結合できませんでした。` +
+          'ファイルごとに等高線を生成したため、境界で等高線が切れる場合があります',
+      );
+      for (const e of group.items) runOne(e.dem);
+    }
+  }
+  if (groups.length > 1) {
+    acc.warnings.push(
+      `格子間隔の異なる DEM が ${groups.length} 種類混在しています。間隔ごとに分けて等高線を` +
+        '生成したため、異なる間隔の DEM の境界では等高線が切れる場合があります' +
+        '（間隔をまたぐ合成は今後の課題です）',
+    );
+  }
+  return count;
 }
 
 /**
@@ -336,19 +403,20 @@ async function generateFromRect(opts, onProgress) {
   progress('vector');
   const fileReports = [];
   const skipped = [];
-  const acc = { objects, warnings, skipped, fileReports };
-  let demFileContourCount = 0;
+  const acc = { objects, warnings, skipped, fileReports, dems: [] };
   for (const file of opts.inputFiles || []) {
     try {
       const loaded = loadInputFile(file);
-      demFileContourCount += applyLoadedFile(loaded, file.name, rect, zone, interval, acc);
+      applyLoadedFile(loaded, file.name, rect, zone, acc);
     } catch (e) {
       warnings.push(`ファイル「${file.name}」を読み込めませんでした（${e.message}）`);
     }
   }
   for (const { name, loaded } of gsiLoaded) {
-    demFileContourCount += applyLoadedFile(loaded, name, rect, zone, interval, acc);
+    applyLoadedFile(loaded, name, rect, zone, acc);
   }
+  // DEM の等高線は、全ファイルの DEM をまとめて（結合してから）生成する
+  const demFileContourCount = demContoursToObjects(acc.dems, interval, rect, zone, acc);
 
   // ---- omap ----
   progress('omap');
@@ -408,4 +476,4 @@ async function generateFromRect(opts, onProgress) {
   return { xml, report };
 }
 
-module.exports = { STAGES, generateFromRect, gridContoursToObjects, contourLevelSpecs };
+module.exports = { STAGES, generateFromRect, gridContoursToObjects, contourLevelSpecs, demContoursToObjects };

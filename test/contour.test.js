@@ -112,6 +112,24 @@ test('回帰: 量子化DEM（同値セル・サドル・平坦部・レベルち
   assert.equal(generateContours(flat, [25]).get(25).length, 0);
 });
 
+test('回帰: サドル判定は漸近線方式（双線形の鞍点値）で接続を決める', () => {
+  // v0.1.1 で中心平均の簡易判定から漸近線方式に置き換えた。
+  // 中心平均と鞍点値で判定が食い違うケースで、鞍点値側の配線になること。
+  // idx 5: NW=6, NE=4.9, SW=0, SE=6 / level 5
+  //   中心平均 = 4.225（< 5 なら [L,T],[R,B]）、鞍点値 = 36/7.1 ≒ 5.07
+  //   （>= 5 なので、レベル未満の角を囲む [L,B],[T,R] が正しい）
+  const key = (p) => `${Math.round(p[0] * 1e4)},${Math.round(p[1] * 1e4)}`;
+  const segKeys = (segs) =>
+    segs.map((s) => [key(s[0]), key(s[1])].sort().join('~')).sort();
+  const segs5 = _cellSegments(6, 4.9, 0, 6, 5);
+  // T=(0.9091,0) R=(1,0.0909) B=(0.8333,1) L=(0,0.1667)
+  assert.deepEqual(segKeys(segs5), ['0,1667~8333,10000', '10000,909~9091,0']);
+  // idx 10（鏡像）: NW=0, NE=6, SW=6, SE=4.9 / level 5、鞍点値 ≒ 5.07
+  const segs10 = _cellSegments(0, 6, 6, 4.9, 5);
+  // T=(0.8333,0) R=(1,0.9091) B=(0.9091,1) L=(0,0.8333)
+  assert.deepEqual(segKeys(segs10), ['0,8333~8333,0', '10000,9091~9091,10000']);
+});
+
 test('_cleanLine: 非有限点を含むライン・退化したラインを捨て、連続同一座標を除く', () => {
   assert.equal(_cleanLine({ points: [[0, 0], [NaN, NaN]], closed: false }), null);
   assert.equal(_cleanLine({ points: [[1, 1]], closed: false }), null);
